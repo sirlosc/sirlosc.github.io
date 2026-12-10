@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antonio — Senior Network Architect</title>
+  <meta name="description" content="Antonio, Senior Network Architect: reti enterprise, network security, Fortinet, VMware NSX-T, Huawei, VPN/IPsec.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="container nav">
+    <a href="index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="#chi-sono">chi_sono</a></li>
+      <li><a class="link" href="#competenze">competenze</a></li>
+      <li><a class="link" href="#esperienze">esperienze</a></li>
+      <li><a class="link" href="#progetti">progetti</a></li>
+      <li><a class="link" href="blog/index.html">blog</a></li>
+      <li><a class="link" href="#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="terminal" aria-hidden="true">
+        <div class="terminal-bar"><i></i><i></i><i></i></div>
+        <div class="terminal-body" data-type='[
+          {"cls":"prompt","text":"$ whoami"},
+          {"cls":"out","text":"antonio — senior network architect"},
+          {"cls":"prompt","text":"$ show stack"},
+          {"cls":"out","text":"fortinet  huawei  nsx-t  cisco  check-point  vpn"},
+          {"cls":"prompt","text":"$ status"},
+          {"cls":"out","text":"link up · 1000Mb/s full-duplex · ready"}
+        ]'></div>
+      </div>
+      <h1>Ciao, sono <span class="hl">Antonio</span>.<br>Progetto e gestisco reti enterprise.</h1>
+      <p class="lead">Senior Network Architect: progetto infrastrutture di rete enterprise, network security e virtualizzazione di rete (SDN). Oltre 20 anni nell'IT, dal mainframe ai firewall di nuova generazione.</p>
+      <a href="#contatti" class="btn">contattami</a>
+      <a href="blog/index.html" class="btn ghost">leggi il blog</a>
+    </div>
+  </section>
+
+  <!-- CHI SONO -->
+  <section id="chi-sono" class="alt">
+    <div class="container about-grid reveal">
+      <div>
+        <h2 class="section-title">chi_sono</h2>
+        <p class="section-sub">Il mio profilo in breve.</p>
+        <p>Sono un <strong>Senior Network Architect</strong> specializzato nella progettazione di infrastrutture di rete enterprise, nella network security e nelle soluzioni di virtualizzazione di rete. Unisco il networking tradizionale alle architetture <strong>Software-Defined (SDN)</strong> e alla cybersecurity di livello enterprise.</p>
+        <p>Lavoro su progetti ad alta criticità e di forte impatto istituzionale, compresi la progettazione e il deployment di infrastrutture per il <strong>Polo Strategico Nazionale (PSN)</strong>. Ogni giorno definisco matrici di flusso, interconnessioni sicure (VPN/IPsec) e gestisco le relazioni tecniche con committenti e presidi operativi, garantendo requisiti di sicurezza e tempi di delivery.</p>
+        <p>Vengo da oltre vent'anni di IT: ho iniziato come programmatore COBOL/CICS/DB2, sono passato all'amministrazione di sistemi e da lì alle reti e alla sicurezza. In questo sito raccolgo competenze, progetti e appunti tecnici.</p>
+      </div>
+      <dl class="facts">
+        <dt>ruolo</dt><dd>Senior Network Architect</dd>
+        <dt>focus</dt><dd>Network security, SDN, VPN/IPsec</dd>
+        <dt>esperienza</dt><dd>IT dal 2002 · Network dal 2021</dd>
+        <dt>località</dt><dd>Calabria, Italia</dd>
+        <dt>lingue</dt><dd>Italiano, Inglese tecnico</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- COMPETENZE -->
+  <section id="competenze">
+    <div class="container reveal">
+      <h2 class="section-title">competenze</h2>
+      <p class="section-sub">Tecnologie e vendor con cui lavoro.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">[fw]</div>
+          <h3>Fortinet</h3>
+          <p>FortiGate e FortiAnalyzer 7.4: policy, NAT, VPN IPsec/SSL, SD-WAN, security profile, HA, analisi dei log e reportistica.</p>
+          <div class="tags"><span class="tag">FCP</span><span class="tag">FortiGate</span><span class="tag">FortiAnalyzer</span><span class="tag">SD-WAN</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[sdn]</div>
+          <h3>VMware NSX-T</h3>
+          <p>Virtualizzazione di rete e micro-segmentazione: segmenti overlay, Tier-0/Tier-1, Distributed Firewall, integrazione con la rete fisica.</p>
+          <div class="tags"><span class="tag">VCP-NV</span><span class="tag">SDN</span><span class="tag">DFW</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[rt]</div>
+          <h3>Huawei</h3>
+          <p>Datacom e WLAN: switch e router VRP, routing L2/L3, progettazione e gestione di reti wireless enterprise.</p>
+          <div class="tags"><span class="tag">HCIA-Datacom</span><span class="tag">HCIP-WLAN</span><span class="tag">VRP</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[rt]</div>
+          <h3>Cisco</h3>
+          <p>Routing e switching su IOS/IOS-XE: VLAN, trunk, STP, OSPF, BGP, ACL, LAN/WAN e troubleshooting.</p>
+          <div class="tags"><span class="tag">IOS-XE</span><span class="tag">OSPF</span><span class="tag">BGP</span><span class="tag">WAN</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[fw]</div>
+          <h3>Check Point</h3>
+          <p>Security Gateway e Management R81.20: Gaia, SmartConsole, policy layer, NAT, Threat Prevention, VPN, ClusterXL.</p>
+          <div class="tags"><span class="tag">R81.20</span><span class="tag">CCSA/CCSE in preparazione</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[vpn]</div>
+          <h3>VPN e sicurezza perimetrale</h3>
+          <p>Interconnessioni sicure site-to-site, matrici di flusso, segmentazione, DMZ, NAT e best practice di rule base.</p>
+          <div class="tags"><span class="tag">IPsec</span><span class="tag">IKEv2</span><span class="tag">PSN</span><span class="tag">DMZ</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[noc]</div>
+          <h3>Operations e troubleshooting</h3>
+          <p>Amministrazione di reti in produzione, gestione degli incidenti in ottica NOC, analisi TCP/IP e troubleshooting metodico.</p>
+          <div class="tags"><span class="tag">NOC</span><span class="tag">TCP/IP</span><span class="tag">LAN/WAN</span></div>
+        </div>
+        <div class="card">
+          <div class="icon">[py]</div>
+          <h3>Sviluppo e automazione</h3>
+          <p>Background da sviluppatore, dal COBOL/CICS/DB2 alle app desktop: Python e Netmiko per l'automazione di rete, JavaScript/Electron e AI on-device.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Netmiko</span><span class="tag">JavaScript</span><span class="tag">Electron</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPERIENZE E CERTIFICAZIONI -->
+  <section id="esperienze" class="alt">
+    <div class="container two-col reveal">
+      <div>
+        <h2 class="section-title">esperienze</h2>
+        <p class="section-sub">Percorso professionale.</p>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="when">lug 2021 — oggi</div>
+            <h3>Senior Network Architect · Network and Security Infrastructure</h3>
+            <p>System integrator enterprise. Progettazione e deployment di infrastrutture di rete e sicurezza, anche per il Polo Strategico Nazionale: firewall multi-vendor, NSX-T, VPN/IPsec, matrici di flusso.</p>
+          </div>
+          <div class="tl-item">
+            <div class="when">2012 — oggi</div>
+            <h3>System Administrator &amp; Software Developer</h3>
+            <p>Attività in proprio: amministrazione di sistemi e sviluppo software per clienti.</p>
+          </div>
+          <div class="tl-item">
+            <div class="when">mag 2016</div>
+            <h3>Docente</h3>
+            <p>Formazione sull'uso dei sistemi informatici per la gestione delle commesse di officina.</p>
+          </div>
+          <div class="tl-item">
+            <div class="when">2003 — 2013</div>
+            <h3>System Administrator</h3>
+            <p>Gestione di server, rete e postazioni in ambito aziendale.</p>
+          </div>
+          <div class="tl-item">
+            <div class="when">2002</div>
+            <h3>Programmatore COBOL · CICS · DB2</h3>
+            <p>Sviluppo di applicazioni mainframe in ambito consulenza.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 class="section-title">certificazioni</h2>
+        <p class="section-sub">Le più recenti in alto.</p>
+        <div class="cert"><span class="badge orange">FCP</span><div>Fortinet Certified Professional — Network Security<small>Fortinet · 2025</small></div></div>
+        <div class="cert"><span class="badge orange">FGT</span><div>Fortinet FortiGate 7.4 Administrator<small>Fortinet · 2025</small></div></div>
+        <div class="cert"><span class="badge orange">FAZ</span><div>Fortinet FortiAnalyzer 7.4 Administrator<small>Fortinet · 2025</small></div></div>
+        <div class="cert"><span class="badge orange">NSE 5</span><div>NSE 5 Network Security Analyst<small>Fortinet · 2023</small></div></div>
+        <div class="cert"><span class="badge blue">VCP-NV</span><div>VMware Certified Professional — Network Virtualization 2023<small>VMware · 2023</small></div></div>
+        <div class="cert"><span class="badge orange">NSE 4</span><div>NSE 4 Network Security Professional<small>Fortinet · 2023</small></div></div>
+        <div class="cert"><span class="badge">HCIP</span><div>Huawei HCIP-WLAN<small>Huawei · 2022</small></div></div>
+        <div class="cert"><span class="badge">HCIA</span><div>Huawei HCIA-Datacom<small>Huawei · 2021</small></div></div>
+        <div class="cert"><span class="badge orange">NSE 2/3</span><div>NSE 2 e NSE 3 Network Security Associate<small>Fortinet · 2021–2022</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGETTI -->
+  <section id="progetti">
+    <div class="container reveal">
+      <h2 class="section-title">progetti</h2>
+      <p class="section-sub">Software e strumenti che ho realizzato.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">01</div>
+          <h3>Fototeca</h3>
+          <p>App desktop per Windows che archivia foto e video del PC con l'AI eseguita <strong>tutta in locale</strong>, senza cloud né account. Riconosce e raggruppa i volti, riconosce gli animali e cerca le foto per descrizione ("tramonto al mare"). Trova doppioni e raffiche, mostra le foto su una mappa e le ordina in cartelle per persona e anno. Si aggiorna da sola.</p>
+          <div class="tags"><span class="tag">Electron</span><span class="tag">ONNX Runtime</span><span class="tag">CLIP</span><span class="tag">YOLOv8</span><span class="tag">ArcFace</span><span class="tag">GitHub Actions</span></div>
+          <p style="margin-top:.9rem"><a class="mono" href="https://github.com/sirlosc/fototeca" target="_blank" rel="noopener">codice su GitHub ↗</a></p>
+        </div>
+        <div class="card">
+          <div class="icon">02</div>
+          <h3>Sistema di monitoraggio di rete</h3>
+          <p>Progettazione e messa in esercizio di una piattaforma NMS per il monitoraggio centralizzato di apparati di rete e sicurezza: discovery, polling SNMP, disponibilità e traffico delle interfacce, soglie e notifiche di allarme, dashboard per l'operatività.</p>
+          <div class="tags"><span class="tag">NMS</span><span class="tag">SNMP</span><span class="tag">alerting</span><span class="tag">dashboard</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG (anteprima) -->
+  <section class="alt">
+    <div class="container reveal">
+      <h2 class="section-title">blog</h2>
+      <p class="section-sub">Gli ultimi articoli tecnici.</p>
+      <div class="post-list">
+        <a class="post-card" href="blog/routing-basi.html">
+          <div class="meta">lezioni di networking · 1 · routing</div>
+          <h3>Il routing: la base del networking</h3>
+          <p>Come un router decide dove mandare un pacchetto: longest prefix match, distanza amministrativa, statiche e dinamiche.</p>
+        </a>
+        <a class="post-card" href="blog/subnet.html">
+          <div class="meta">lezioni di networking · 2 · indirizzamento IP</div>
+          <h3>Cosa sono le subnet (e come calcolarle senza impazzire)</h3>
+          <p>Subnet mask, CIDR, rete e broadcast, calcolo rapido e VLSM.</p>
+        </a>
+        <a class="post-card" href="blog/fortinet-fortigate-basi.html">
+          <div class="meta">fortinet · firewall</div>
+          <h3>FortiGate: come ragiona il firewall Fortinet</h3>
+          <p>Policy, NAT e VIP, security profile e i comandi di diagnostica che uso tutti i giorni.</p>
+        </a>
+      </div>
+      <p style="margin-top:1.5rem"><a href="blog/index.html" class="mono">tutti gli articoli →</a></p>
+    </div>
+  </section>
+
+  <!-- CONTATTI -->
+  <section id="contatti">
+    <div class="container contact-wrap reveal">
+      <div>
+        <h2 class="section-title">contatti</h2>
+        <p class="section-sub">Per collaborazioni, consulenze o anche solo per parlare di reti.</p>
+        <p>Il modo più rapido è scrivermi dal modulo o su LinkedIn.</p>
+        <p style="margin-top:1.2rem">
+          <a class="btn ghost" style="margin-left:0" href="https://www.linkedin.com/in/antonio-fulciniti-a5464124/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </p>
+      </div>
+      <form id="contact-form" action="https://formspree.io/f/mwlbvybb" method="POST">
+        <div><label for="nome">nome</label><input id="nome" name="nome" required autocomplete="name"></div>
+        <div><label for="email">email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div><label for="messaggio">messaggio</label><textarea id="messaggio" name="messaggio" required></textarea></div>
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <button class="btn" type="submit">invia_messaggio</button>
+        <div class="form-status" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <span>built with html + css · no tracking</span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Antonio</title>
+  <meta name="description" content="Articoli tecnici su networking, firewall e sicurezza di rete.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link" href="../index.html#competenze">competenze</a></li>
+      <li><a class="link" href="../index.html#progetti">progetti</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <div class="container">
+      <h1 class="section-title">blog</h1>
+      <p class="section-sub">Appunti tecnici su networking, firewall e sicurezza.</p>
+      <div class="post-list">
+        <!-- Per aggiungere un articolo: copia un file .html in questa cartella e aggiungi qui una card -->
+        <a class="post-card" href="routing-basi.html">
+          <div class="meta">lezioni di networking · 1 · routing</div>
+          <h3>Il routing: la base del networking</h3>
+          <p>Tabella di routing, longest prefix match, distanza amministrativa su Cisco, FortiGate e Huawei, route statiche e dinamiche.</p>
+        </a>
+        <a class="post-card" href="subnet.html">
+          <div class="meta">lezioni di networking · 2 · indirizzamento IP</div>
+          <h3>Cosa sono le subnet (e come calcolarle senza impazzire)</h3>
+          <p>Subnet mask e CIDR, rete e broadcast, il metodo del numero magico e il VLSM con esempi passo per passo.</p>
+        </a>
+        <a class="post-card" href="fortinet-fortigate-basi.html">
+          <div class="meta">fortinet · firewall</div>
+          <h3>FortiGate: come ragiona il firewall Fortinet</h3>
+          <p>Firewall policy, sessioni, NAT e VIP, security profile, VDOM e i comandi di diagnostica per il troubleshooting.</p>
+        </a>
+        <a class="post-card" href="stealth-cleanup-rule.html">
+          <div class="meta">check-point · best practice</div>
+          <h3>Stealth rule e Cleanup rule: perché metterle sempre</h3>
+          <p>Due regole semplici che rendono la rule base più sicura e i log molto più leggibili.</p>
+        </a>
+        <a class="post-card" href="troubleshooting-osi.html">
+          <div class="meta">troubleshooting · metodo</div>
+          <h3>Troubleshooting di rete, livello per livello</h3>
+          <p>Un metodo pratico per arrivare alla causa invece di andare per tentativi.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

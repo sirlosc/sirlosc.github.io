@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stealth rule e Cleanup rule — Antonio</title>
+  <meta name="description" content="Perché ogni rule base Check Point dovrebbe avere una Stealth rule e una Cleanup rule esplicita con log.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <article class="article">
+    <div class="mono" style="color:var(--muted);font-size:.85rem">check-point · best practice</div>
+    <h1>Stealth rule e Cleanup rule: perché metterle sempre</h1>
+
+    <p>In una rule base Check Point le regole vengono valutate dall'alto verso il basso e vince la prima che corrisponde. Il traffico che non corrisponde a nessuna regola viene comunque scartato dall'azione implicita del layer. Allora perché aggiungere regole che, in apparenza, "non cambiano nulla"? Per due motivi: <strong>visibilità</strong> e <strong>protezione del gateway</strong>.</p>
+
+    <h2>La Cleanup rule</h2>
+    <p>È l'ultima regola della policy:</p>
+    <table>
+      <tr><th>Source</th><th>Destination</th><th>Service</th><th>Action</th><th>Track</th></tr>
+      <tr><td>Any</td><td>Any</td><td>Any</td><td>Drop</td><td>Log</td></tr>
+    </table>
+    <p>Il comportamento è identico alla <em>Implicit Cleanup Action</em>, con una differenza fondamentale: <strong>il drop implicito non viene loggato</strong>. Rendendo la regola esplicita con il tracking attivo vedi subito cosa stai scartando: una regola nuova scritta male, un servizio dimenticato o un flusso che non conoscevi.</p>
+
+    <h2>La Stealth rule</h2>
+    <p>Va messa <strong>in alto</strong>, subito dopo le regole che permettono l'accesso amministrativo ai gateway (SSH, HTTPS, SmartConsole dalle sole reti di management):</p>
+    <table>
+      <tr><th>Source</th><th>Destination</th><th>Service</th><th>Action</th><th>Track</th></tr>
+      <tr><td>Any</td><td>Gateway</td><td>Any</td><td>Drop</td><td>Log</td></tr>
+    </table>
+    <p>Blocca qualsiasi altro tentativo di raggiungere direttamente il firewall. Il vantaggio pratico è nei log: filtrando sulla Stealth rule trovi in un attimo chi ha provato ad accedere al gateway senza autorizzazione. Nella Cleanup rule quei tentativi finirebbero sommersi da centinaia di altri drop.</p>
+
+    <div class="callout">Le connessioni che devono raggiungere davvero il gateway, come autenticazione dei client, VPN o CVP, vanno permesse <strong>sopra</strong> la Stealth rule.</div>
+
+    <h2>Un dettaglio sulle versioni recenti</h2>
+    <p>Fino a R81.10 una regola appena creata nasceva come <code>Any Any Any Drop</code>: pubblicarla e installarla per errore prima di modificarla significava bloccare tutto ciò che stava sotto. In R81.20 la nuova regola nasce con <code>None</code> in sorgente, destinazione e servizio, quindi non viene mai matchata e SmartConsole lo segnala. Il valore di default si sceglie in <em>Manage &amp; Settings → Policy Settings</em>: conviene lasciarlo su <code>None</code>.</p>
+
+    <h2>In sintesi</h2>
+    <ul>
+      <li>Accesso amministrativo ai gateway → Stealth rule → regole di business → Cleanup rule.</li>
+      <li>Stealth e Cleanup sempre con <strong>Log</strong>.</li>
+      <li>Rivedi periodicamente i log della Cleanup: sono la tua lista di cose da capire.</li>
+    </ul>
+
+    <p style="margin-top:2.5rem"><a href="index.html" class="mono">← tutti gli articoli</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

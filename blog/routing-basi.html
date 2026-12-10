@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lezione 1 — Il routing, la base del networking — Antonio</title>
+  <meta name="description" content="Come un router decide dove mandare un pacchetto: tabella di routing, longest prefix match, distanza amministrativa, route statiche e dinamiche.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <article class="article">
+    <div class="mono" style="color:var(--muted);font-size:.85rem">lezioni di networking · 1 · routing</div>
+    <h1>Il routing: la base del networking</h1>
+
+    <p>Ogni volta che apri una pagina web, i tuoi pacchetti attraversano decine di router. Nessuno di loro conosce il percorso completo: ognuno prende <strong>una sola decisione</strong>, cioè a chi passare il pacchetto per avvicinarlo alla destinazione. Questa decisione si chiama <em>routing</em> e capire come funziona è la base di tutto il resto, firewall compresi.</p>
+
+    <h2>Switch e router: due lavori diversi</h2>
+    <ul>
+      <li>Lo <strong>switch</strong> lavora al livello 2: inoltra i frame all'interno della stessa rete in base all'indirizzo <strong>MAC</strong>.</li>
+      <li>Il <strong>router</strong> lavora al livello 3: collega reti diverse e inoltra i pacchetti in base all'indirizzo <strong>IP di destinazione</strong>.</li>
+    </ul>
+    <p>Un host capisce da solo se la destinazione è nella sua rete, confrontando IP e subnet mask (ne parliamo nella <a href="subnet.html">lezione 2</a>). Se lo è, la contatta direttamente. Altrimenti manda il pacchetto al suo <strong>default gateway</strong>, cioè al router.</p>
+
+    <h2>La tabella di routing</h2>
+    <p>Il router decide consultando la sua tabella di routing. Ogni riga contiene:</p>
+    <ul>
+      <li><strong>la rete di destinazione</strong> con il suo prefisso, per esempio <code>10.1.2.0/24</code>;</li>
+      <li><strong>il next hop</strong>, cioè il router successivo a cui consegnare il pacchetto, oppure l'interfaccia di uscita;</li>
+      <li><strong>l'origine</strong> della route: rete direttamente connessa, route statica o protocollo dinamico;</li>
+      <li><strong>la distanza amministrativa e la metrica</strong>, che servono a scegliere tra più alternative.</li>
+    </ul>
+    <pre>R1# show ip route
+C     192.168.1.0/24 is directly connected, GigabitEthernet0/0
+S     10.0.0.0/8 [1/0] via 172.16.0.2
+O     10.1.0.0/16 [110/20] via 172.16.0.6
+O     10.1.2.0/24 [110/30] via 172.16.0.10
+S*    0.0.0.0/0 [1/0] via 203.0.113.1</pre>
+
+    <h2>Regola n. 1: longest prefix match</h2>
+    <p>Se più righe corrispondono alla destinazione, <strong>vince quella con il prefisso più lungo</strong>, cioè la più specifica. Con la tabella qui sopra:</p>
+    <table>
+      <tr><th>Destinazione</th><th>Route scelta</th><th>Perché</th></tr>
+      <tr><td>10.1.2.5</td><td>10.1.2.0/24</td><td>/24 è più specifico di /16 e /8</td></tr>
+      <tr><td>10.1.9.9</td><td>10.1.0.0/16</td><td>non rientra nel /24, ma nel /16 sì</td></tr>
+      <tr><td>10.200.0.1</td><td>10.0.0.0/8</td><td>l'unica che corrisponde è la /8</td></tr>
+      <tr><td>8.8.8.8</td><td>0.0.0.0/0</td><td>nessuna corrisponde: si usa la default route</td></tr>
+    </table>
+    <div class="callout">La <strong>default route</strong> <code>0.0.0.0/0</code> corrisponde a qualsiasi indirizzo, ma ha il prefisso più corto possibile: si usa solo quando non c'è niente di meglio. Se manca e nessuna riga corrisponde, il pacchetto viene scartato.</div>
+
+    <h2>Regola n. 2: distanza amministrativa</h2>
+    <p>Lo stesso prefisso può essere imparato da fonti diverse, per esempio da una route statica e da OSPF. Il router installa quella con la <strong>distanza amministrativa</strong> (AD) più bassa, cioè quella di cui "si fida" di più. I valori di default cambiano da vendor a vendor:</p>
+    <table>
+      <tr><th>Origine</th><th>Cisco</th><th>FortiGate</th><th>Huawei (preference)</th></tr>
+      <tr><td>Direttamente connessa</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>Statica</td><td>1</td><td>10</td><td>60</td></tr>
+      <tr><td>eBGP</td><td>20</td><td>20</td><td>255</td></tr>
+      <tr><td>OSPF</td><td>110</td><td>110</td><td>10 (interne)</td></tr>
+      <tr><td>RIP</td><td>120</td><td>120</td><td>100</td></tr>
+      <tr><td>iBGP</td><td>200</td><td>200</td><td>255</td></tr>
+    </table>
+    <p>Attenzione alle reti multi-vendor: su Huawei una route OSPF interna (10) batte una statica (60), su Cisco succede il contrario. A parità di AD si guarda la <strong>metrica</strong> del protocollo, per esempio il costo in OSPF. Se anche la metrica è uguale, molti apparati bilanciano il traffico su più percorsi (<em>ECMP</em>).</p>
+
+    <h2>Route statiche e protocolli dinamici</h2>
+    <table>
+      <tr><th></th><th>Statiche</th><th>Dinamiche (OSPF, BGP…)</th></tr>
+      <tr><td>Configurazione</td><td>a mano, riga per riga</td><td>i router si scambiano le reti da soli</td></tr>
+      <tr><td>Reazione ai guasti</td><td>nessuna, salvo tracking</td><td>ricalcolano il percorso in automatico</td></tr>
+      <tr><td>Quando usarle</td><td>reti piccole, default route, stub</td><td>reti con più percorsi o molti router</td></tr>
+    </table>
+    <p>Nei protocolli dinamici si distinguono gli <strong>IGP</strong>, usati dentro un'organizzazione (OSPF, IS-IS, EIGRP), dall'<strong>EGP</strong> per eccellenza, <strong>BGP</strong>, che collega organizzazioni diverse e fa funzionare Internet.</p>
+
+    <h2>La stessa default route su tre vendor</h2>
+    <pre># Cisco IOS / IOS-XE
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+
+# Huawei VRP
+ip route-static 0.0.0.0 0 203.0.113.1
+
+# FortiGate
+config router static
+    edit 1
+        set gateway 203.0.113.1
+        set device "port1"
+    next
+end</pre>
+
+    <h2>L'errore più comune: dimenticare il ritorno</h2>
+    <p>Il routing è <strong>hop-by-hop e unidirezionale</strong>. Che il pacchetto di andata arrivi a destinazione non dice nulla sulla risposta: anche il router di arrivo deve sapere come tornare alla rete di origine. Un ping che va in timeout molto spesso dipende da una route di ritorno mancante, non da quella di andata.</p>
+
+    <h2>In sintesi</h2>
+    <ul>
+      <li>Il router guarda l'IP di destinazione e cerca nella tabella di routing.</li>
+      <li>Vince il prefisso più lungo. A parità di prefisso vince la distanza amministrativa più bassa, poi la metrica.</li>
+      <li>La default route copre tutto ciò che non è più specifico.</li>
+      <li>Controlla sempre andata <strong>e ritorno</strong>.</li>
+    </ul>
+
+    <p style="margin-top:2.5rem"><a href="subnet.html" class="mono">prossima lezione: le subnet →</a><br><a href="index.html" class="mono">← tutti gli articoli</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

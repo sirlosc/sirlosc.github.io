@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troubleshooting di rete, livello per livello — Antonio</title>
+  <meta name="description" content="Un metodo pratico di troubleshooting di rete basato sul modello OSI.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <article class="article">
+    <div class="mono" style="color:var(--muted);font-size:.85rem">troubleshooting · metodo</div>
+    <h1>Troubleshooting di rete, livello per livello</h1>
+
+    <p>"Non va Internet" è la segnalazione più comune e la meno utile. Il modo più veloce per arrivare alla causa non è provare soluzioni a caso: è <strong>restringere il problema</strong> partendo dal basso, un livello alla volta, raccogliendo evidenze.</p>
+
+    <h2>1. Fisico</h2>
+    <p>Link su? A che velocità e in che duplex? Ci sono errori CRC o input error che crescono? Un cavo degradato può negoziare 100 Mb/s invece di 1 Gb/s e "funzionare male" senza mai andare giù.</p>
+    <pre>show interfaces Gi1/0/1
+show interfaces counters errors</pre>
+
+    <h2>2. Data link</h2>
+    <p>La porta è nella VLAN giusta? Il trunk porta quella VLAN? Il MAC dell'host compare nella tabella dello switch? STP sta bloccando qualcosa?</p>
+    <pre>show vlan brief
+show interfaces trunk
+show mac address-table interface Gi1/0/1</pre>
+
+    <h2>3. Rete</h2>
+    <p>IP, maschera e gateway corretti? L'ARP del gateway si risolve? Esiste la route verso la destinazione, e soprattutto quella di <strong>ritorno</strong>?</p>
+    <pre>show ip route 8.8.8.8
+show ip arp
+ping 8.8.8.8 source Vlan10</pre>
+
+    <h2>4. Trasporto e policy</h2>
+    <p>Qui entrano in gioco firewall e NAT. Il traffico arriva al firewall? Quale regola lo matcha? Viene tradotto come previsto? Su Check Point i log e una cattura mirata rispondono subito:</p>
+    <pre>fw ctl zdebug + drop | grep 10.1.1.50
+tcpdump -nni eth1 host 10.1.1.50</pre>
+
+    <h2>5–7. Applicazione</h2>
+    <p>Solo quando i livelli sotto sono verificati ha senso guardare DNS, certificati, proxy e applicazione. Spesso "non va Internet" significa "non risolve i nomi".</p>
+    <pre>nslookup www.example.com
+curl -v https://www.example.com</pre>
+
+    <div class="callout">Annota ogni verifica e il suo esito. Alla fine avrai la root cause e anche la documentazione dell'incidente già pronta.</div>
+
+    <p style="margin-top:2.5rem"><a href="index.html" class="mono">← tutti gli articoli</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

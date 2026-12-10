@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lezione 2 — Cosa sono le subnet e come calcolarle — Antonio</title>
+  <meta name="description" content="Subnet mask, notazione CIDR, indirizzo di rete e broadcast, calcolo rapido e VLSM, con esempi passo per passo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <article class="article">
+    <div class="mono" style="color:var(--muted);font-size:.85rem">lezioni di networking · 2 · indirizzamento IP</div>
+    <h1>Cosa sono le subnet (e come calcolarle senza impazzire)</h1>
+
+    <p>Un indirizzo IPv4 è un numero di 32 bit, scritto in quattro ottetti decimali: <code>192.168.10.25</code>. Da solo però non basta: bisogna sapere <strong>quale parte identifica la rete e quale l'host</strong>. È il compito della <strong>subnet mask</strong>.</p>
+
+    <h2>Subnet mask e notazione CIDR</h2>
+    <p>La mask è una sequenza di bit a 1 (la parte di rete) seguita da bit a 0 (la parte host). La notazione <strong>CIDR</strong> scrive semplicemente quanti bit a 1 ci sono:</p>
+    <pre>255.255.255.0   = 11111111.11111111.11111111.00000000 = /24
+255.255.255.192 = 11111111.11111111.11111111.11000000 = /26</pre>
+    <p>Una <strong>subnet</strong> è un blocco di indirizzi che condividono la stessa parte di rete. Gli host della stessa subnet si parlano direttamente. Per raggiungere una subnet diversa serve un router (vedi la <a href="routing-basi.html">lezione 1</a>).</p>
+
+    <h2>Gli indirizzi speciali di ogni subnet</h2>
+    <ul>
+      <li><strong>Indirizzo di rete:</strong> tutti i bit host a 0. Identifica la subnet e non si assegna agli host.</li>
+      <li><strong>Broadcast:</strong> tutti i bit host a 1. Raggiunge tutti gli host della subnet e non si assegna.</li>
+      <li><strong>Host utilizzabili:</strong> tutti gli indirizzi in mezzo, cioè 2<sup>bit host</sup> − 2.</li>
+    </ul>
+
+    <h2>La tabella da tenere a mente</h2>
+    <table>
+      <tr><th>CIDR</th><th>Mask</th><th>Indirizzi</th><th>Host utili</th><th>Uso tipico</th></tr>
+      <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td><td>LAN classica</td></tr>
+      <tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td><td></td></tr>
+      <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td><td></td></tr>
+      <tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td><td>piccole VLAN, DMZ</td></tr>
+      <tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td><td>blocchi di IP pubblici</td></tr>
+      <tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>6</td><td>IP pubblici, cluster firewall</td></tr>
+      <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td><td>link punto-punto</td></tr>
+      <tr><td>/31</td><td>255.255.255.254</td><td>2</td><td>2*</td><td>punto-punto (RFC 3021)</td></tr>
+      <tr><td>/32</td><td>255.255.255.255</td><td>1</td><td>1</td><td>singolo host, loopback</td></tr>
+    </table>
+    <p style="font-size:.9rem;color:var(--muted)">* Sui link /31 non esistono né l'indirizzo di rete né il broadcast: i due indirizzi vanno ai due capi del collegamento.</p>
+
+    <h2>Il metodo veloce: il "numero magico"</h2>
+    <p>Per calcolare a mente rete e broadcast si guarda l'<strong>ottetto interessante</strong>, quello in cui la mask non è né 255 né 0:</p>
+    <ol>
+      <li>Calcola il <strong>salto</strong>: 256 − il valore della mask in quell'ottetto.</li>
+      <li>Le subnet partono dai multipli del salto: 0, salto, 2×salto…</li>
+      <li>L'host cade in uno di questi blocchi: l'inizio del blocco è l'<strong>indirizzo di rete</strong>, l'inizio del blocco successivo meno 1 è il <strong>broadcast</strong>.</li>
+    </ol>
+
+    <h2>Esempio 1: 192.168.10.100/26</h2>
+    <ul>
+      <li>/26 → mask 255.255.255.<strong>192</strong> → salto 256 − 192 = <strong>64</strong></li>
+      <li>Blocchi: .0, .64, .128, .192 → il 100 sta nel blocco che parte da <strong>.64</strong></li>
+      <li>Rete <code>192.168.10.64</code> · broadcast <code>192.168.10.127</code> · host da <code>.65</code> a <code>.126</code> (62 host)</li>
+    </ul>
+
+    <h2>Esempio 2: 172.16.45.130/20</h2>
+    <ul>
+      <li>/20 → mask 255.255.<strong>240</strong>.0 → l'ottetto interessante è il terzo, salto 256 − 240 = <strong>16</strong></li>
+      <li>Blocchi nel terzo ottetto: 0, 16, 32, 48… → il 45 sta nel blocco <strong>32–47</strong></li>
+      <li>Rete <code>172.16.32.0</code> · broadcast <code>172.16.47.255</code> · host da <code>172.16.32.1</code> a <code>172.16.47.254</code> (4094 host)</li>
+    </ul>
+
+    <h2>VLSM: una subnet della misura giusta per ogni rete</h2>
+    <p>Con il <strong>VLSM</strong> (Variable Length Subnet Mask) un blocco si divide in subnet di dimensioni diverse, così non si sprecano indirizzi. Si parte <strong>sempre dalla rete più grande</strong>. Esempio: dividere <code>10.0.0.0/24</code> per quattro esigenze diverse.</p>
+    <table>
+      <tr><th>Esigenza</th><th>Subnet</th><th>Host utili</th><th>Range</th></tr>
+      <tr><td>Uffici: 100 host</td><td>10.0.0.0/25</td><td>126</td><td>.1 – .126</td></tr>
+      <tr><td>Server: 50 host</td><td>10.0.0.128/26</td><td>62</td><td>.129 – .190</td></tr>
+      <tr><td>DMZ: 20 host</td><td>10.0.0.192/27</td><td>30</td><td>.193 – .222</td></tr>
+      <tr><td>Link verso il router: 2 host</td><td>10.0.0.224/30</td><td>2</td><td>.225 – .226</td></tr>
+    </table>
+    <p>Restano liberi gli indirizzi da <code>10.0.0.228</code> a <code>10.0.0.255</code> per usi futuri.</p>
+
+    <h2>Gli indirizzi privati (RFC 1918)</h2>
+    <p>Dentro le reti aziendali si usano gli indirizzi <strong>privati</strong>, che non sono instradati su Internet. Per uscire su Internet serve il NAT.</p>
+    <pre>10.0.0.0/8
+172.16.0.0/12      (da 172.16.0.0 a 172.31.255.255)
+192.168.0.0/16</pre>
+
+    <div class="callout">Le subnet sono anche uno strumento di sicurezza. Separare utenti, server, DMZ e management in subnet diverse permette di metterci in mezzo un firewall e decidere chi può parlare con chi. Ne parliamo nell'<a href="fortinet-fortigate-basi.html">articolo sul FortiGate</a>.</div>
+
+    <p style="margin-top:2.5rem"><a href="routing-basi.html" class="mono">← lezione 1: il routing</a><br><a href="index.html" class="mono">← tutti gli articoli</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

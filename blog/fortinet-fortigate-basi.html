@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FortiGate: come ragiona il firewall Fortinet — Antonio</title>
+  <meta name="description" content="Firewall policy, NAT, VIP, security profile, VDOM e i comandi di diagnostica che uso tutti i giorni sul FortiGate.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="container nav">
+    <a href="../index.html" class="logo">antonio<span>@</span>netops<span>:~$</span></a>
+    <button class="nav-toggle" aria-label="Apri menu">menu</button>
+    <ul>
+      <li><a class="link" href="../index.html#chi-sono">chi_sono</a></li>
+      <li><a class="link active" href="index.html">blog</a></li>
+      <li><a class="link" href="../index.html#contatti">contatti</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <article class="article">
+    <div class="mono" style="color:var(--muted);font-size:.85rem">fortinet · firewall</div>
+    <h1>FortiGate: come ragiona il firewall Fortinet</h1>
+
+    <p>Il FortiGate è uno dei firewall più diffusi, dalle filiali ai data center. Per usarlo bene, prima ancora di conoscere tutti i menu, bisogna capire <strong>come decide</strong> cosa far passare. In questo articolo vediamo i concetti base e i comandi che uso di più nel troubleshooting.</p>
+
+    <h2>Le firewall policy</h2>
+    <p>Ogni flusso che attraversa il FortiGate deve corrispondere a una <strong>firewall policy</strong>, che si definisce sempre <strong>tra un'interfaccia (o zona) di ingresso e una di uscita</strong>. I campi principali sono:</p>
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td>Incoming / Outgoing Interface</td><td>da dove entra e da dove esce il traffico, per esempio <code>lan</code> → <code>wan1</code></td></tr>
+      <tr><td>Source / Destination</td><td>oggetti indirizzo: host, subnet, range, FQDN, geografia</td></tr>
+      <tr><td>Schedule</td><td>quando la regola è attiva (di solito <code>always</code>)</td></tr>
+      <tr><td>Service</td><td>porte e protocolli, per esempio HTTPS o DNS</td></tr>
+      <tr><td>Action</td><td>ACCEPT o DENY</td></tr>
+      <tr><td>NAT</td><td>se tradurre la sorgente all'uscita</td></tr>
+      <tr><td>Security Profiles</td><td>i controlli applicati al traffico permesso</td></tr>
+      <tr><td>Log</td><td>se registrare tutte le sessioni o solo gli eventi di sicurezza</td></tr>
+    </table>
+    <p>Le policy vengono valutate <strong>dall'alto verso il basso</strong> e si applica la prima che corrisponde. In fondo c'è sempre la <strong>implicit deny</strong> (policy ID 0), che scarta tutto il resto.</p>
+    <div class="callout">Di default la implicit deny <strong>non logga</strong>. In fase di messa in esercizio conviene attivare il log del traffico negato, oppure aggiungere in fondo una regola di deny esplicita con log: così si vede subito cosa viene bloccato.</div>
+
+    <h2>Firewall stateful: la sessione</h2>
+    <p>Il FortiGate è <strong>stateful</strong>: la policy si valuta solo sul primo pacchetto di un flusso. Se il flusso è permesso, il firewall crea una <strong>sessione</strong> e il traffico di ritorno viene accettato automaticamente, senza bisogno di una regola inversa.</p>
+
+    <h2>NAT: sorgente e destinazione</h2>
+    <ul>
+      <li><strong>Source NAT:</strong> attivando NAT nella policy, gli host interni escono con l'IP dell'interfaccia di uscita oppure con un <em>IP Pool</em>. È il classico accesso a Internet dalla LAN.</li>
+      <li><strong>Destination NAT:</strong> si fa con i <strong>Virtual IP (VIP)</strong>. Un IP pubblico, eventualmente con una porta specifica, viene mappato su un server interno. Il VIP si usa poi come destinazione nella policy che dalla WAN porta verso il server.</li>
+      <li>In alternativa al NAT configurato nelle policy, che è il default, si può attivare la modalità <strong>Central NAT</strong>, con una tabella NAT separata dalle regole di sicurezza.</li>
+    </ul>
+
+    <h2>Security Profiles</h2>
+    <p>Sul traffico permesso dalla policy si possono applicare i controlli di sicurezza: <strong>Antivirus</strong>, <strong>Web Filter</strong>, <strong>Application Control</strong>, <strong>IPS</strong>, <strong>DNS Filter</strong> e la <strong>SSL/SSH Inspection</strong>. Senza l'ispezione SSL buona parte dei controlli vede poco o nulla, perché ormai quasi tutto il traffico è HTTPS.</p>
+    <p>L'ispezione può essere <strong>flow-based</strong>, più veloce e oggi il default, oppure <strong>proxy-based</strong>, più approfondita e più pesante sulle risorse.</p>
+
+    <h2>VDOM e alta affidabilità</h2>
+    <ul>
+      <li><strong>VDOM</strong> (Virtual Domains): dividono un FortiGate fisico in più firewall logici indipendenti, ognuno con interfacce, routing e policy propri. È utile per separare clienti o ambienti diversi.</li>
+      <li><strong>HA (FGCP):</strong> due o più FortiGate in cluster <em>active-passive</em> o <em>active-active</em>, con sincronizzazione della configurazione e delle sessioni.</li>
+    </ul>
+
+    <h2>I comandi di diagnostica che uso di più</h2>
+    <pre># Versione, modello, stato generale
+get system status
+
+# Tabella di routing
+get router info routing-table all
+
+# Cattura di pacchetti (verbosity 4 = mostra anche l'interfaccia)
+diagnose sniffer packet any 'host 10.1.1.50 and port 443' 4
+
+# Sessioni attive verso un host
+diagnose sys session filter dst 10.1.1.50
+diagnose sys session list
+
+# A quale Internet Service (ISDB) appartiene un IP (VDOM root)
+diagnose internet-service match root 164.90.230.253 255.255.255.255
+
+# Quale oggetto FQDN ha risolto un certo IP (con 10 righe di contesto)
+diagnose firewall fqdn list-all | grep -f -C 10 34.175.120.235</pre>
+    <div class="callout">L'ultimo comando è utilissimo quando il traffico viene bloccato da una policy di deny che usa un gruppo di oggetti FQDN e non sai quale FQDN è stato risolto in quell'IP. Cercando l'IP nella cache FQDN del FortiGate trovi subito l'oggetto che corrisponde, e quindi il motivo del blocco.</div>
+
+    <p>Il comando più utile in assoluto è il <strong>debug flow</strong>: mostra passo per passo cosa fa il FortiGate con un pacchetto, cioè quale route sceglie, quale policy lo permette o lo blocca e quale NAT applica.</p>
+    <pre>diagnose debug reset
+diagnose debug flow filter addr 10.1.1.50
+diagnose debug flow show function-name enable
+diagnose debug flow trace start 20
+diagnose debug enable
+
+# ...riproduci il traffico, poi chiudi sempre il debug:
+diagnose debug disable
+diagnose debug reset</pre>
+    <div class="callout">Se nell'output compare <code>Denied by forward policy check (policy 0)</code>, il traffico non corrisponde a nessuna regola ed è finito nella implicit deny. Controlla interfacce, oggetti e servizi della policy che ti aspettavi.</div>
+
+    <h2>In sintesi</h2>
+    <ul>
+      <li>Le policy si definiscono tra interfacce di ingresso e uscita e si valutano dall'alto: vince la prima che corrisponde.</li>
+      <li>In fondo c'è la implicit deny, che di default non logga.</li>
+      <li>SNAT si attiva nella policy o con gli IP Pool, DNAT con i VIP.</li>
+      <li>I Security Profile proteggono il traffico già permesso; senza ispezione SSL vedono poco.</li>
+      <li>Per capire dove si perde un pacchetto: <code>diagnose sniffer</code> e <code>diagnose debug flow</code>.</li>
+    </ul>
+
+    <p style="margin-top:2.5rem"><a href="index.html" class="mono">← tutti gli articoli</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span class="year"></span> Antonio</span>
+    <a href="../index.html">← home</a>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>
