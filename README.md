@@ -27,8 +27,13 @@ Chi sono, competenze, esperienze, certificazioni e link LinkedIn sono già compi
 
 Aprire `index.html` con doppio clic nel browser.
 
-## Pubblicazione (opzioni gratuite)
+## Pubblicazione
 
-- **GitHub Pages**: creare il repository `<utente>.github.io`, caricare i file e attivare Pages.
-- **Netlify / Cloudflare Pages**: trascinare la cartella nel pannello (deploy manuale) oppure collegare il repository.
-- Dominio personalizzato: si configura poi dal pannello del servizio scelto con un record CNAME.
+Online su **https://antoniofulciniti.com** (GitHub Pages, repository `sirlosc/sirlosc.github.io`, branch `main`, root).
+
+- **Aggiornare**: nel repository, *Add file → Upload files*, trascinare i file modificati nella cartella giusta e fare *Commit*. Online in ~1 minuto.
+- Il file `CNAME` (contiene `antoniofulciniti.com`) deve restare nella root del repository.
+- **DNS (Aruba)**: `@` A → 185.199.108.153 / .109 / .110 / .111.153, `@` AAAA → 2606:50c0:8000–8003::153, `www` CNAME → `sirlosc.github.io`, TXT `_github-pages-challenge-sirlosc` (verifica dominio). MX/SPF della posta Aruba invariati.
+- **HTTPS**: certificato Let's Encrypt gestito e rinnovato da GitHub, *Enforce HTTPS* attivo.
+- **Statistiche visitatori**: GoatCounter (senza cookie), dashboard https://sirlosc.goatcounter.com. Ogni nuova pagina deve avere prima di `</body>`:
+  `<script data-goatcounter="https://sirlosc.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>`
